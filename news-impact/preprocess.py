@@ -12,6 +12,6 @@ def clean_text(text):
     return text.strip()
 
 if __name__ == "__main__":
-    df = pd.read_csv("data/gold_news.csv")
-    df["clean_text"] = (df["headline"].fillna("")).apply(clean_text)
-    df.to_csv("data/clean_gold.csv", index=False)
+    df = pd.read_csv("data/btc_news_0215.csv")
+    df["clean_text"] = (df["title"].fillna("")).apply(clean_text)
+    df.to_csv("data/clean_btc_0215.csv", index=False)

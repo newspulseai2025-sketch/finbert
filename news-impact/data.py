@@ -1,28 +1,23 @@
-import feedparser
+import requests
 import pandas as pd
-from datetime import datetime
 
-RSS_FEEDS = {
-    "crypto": "https://www.investing.com/rss/news_301.rss"
-}
+API_KEY = "d68trihr01qs7u9k0bqgd68trihr01qs7u9k0br0"
 
-def fetch_news():
-    all_news = []
+url = f"https://finnhub.io/api/v1/news?category=crypto&token={API_KEY}"
 
-    for market, url in RSS_FEEDS.items():
-        feed = feedparser.parse(url)
+news = requests.get(url).json()
 
-        for entry in feed.entries:
-            all_news.append({
-                "timestamp": entry.get("published", ""),
-                "headline": entry.get("title", ""),
-                "source": "investing.com",
-                "market_hint": market
-            })
+rows = []
 
-    return pd.DataFrame(all_news)
+for item in news:
+    rows.append({
+        "timestamp": item["datetime"],
+        "title": item["headline"],
+        "source": item["source"],
+        "url": item["url"]
+    })
 
-if __name__ == "__main__":
-    df = fetch_news()
-    df["ingested_at"] = datetime.utcnow()
-    df.to_csv("data/btc_news.csv", index=False)
+df = pd.DataFrame(rows)
+df["datetime"] = pd.to_datetime(df["timestamp"], unit="s")
+
+df.to_csv("data/btc_news_0215.csv", index=False)
